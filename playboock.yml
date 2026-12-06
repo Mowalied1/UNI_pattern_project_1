@@ -1,0 +1,28 @@
+---
+- name: Automate running the MNIST project
+  hosts: localhost
+  connection: local
+  vars:
+    project_dir: "{{ playbook_dir }}"
+    venv: "{{ ansible_env.HOME }}/mnist-env"
+  tasks:
+    - name: Create virtual environment
+      command: python3 -m venv {{ venv }}
+      args:
+        creates: "{{ venv }}/bin/activate"
+
+    - name: Install requirements
+      command: "{{ venv }}/bin/pip install -r requirements.txt"
+      args:
+        chdir: "{{ project_dir }}"
+
+    - name: Train the models
+      command: "{{ venv }}/bin/python src/train.py"
+      args:
+        chdir: "{{ project_dir }}"
+        creates: "{{ project_dir }}/models/best_model.joblib"
+
+    - name: Run the app
+      command: "{{ venv }}/bin/streamlit run src/app.py"
+      args:
+        chdir: "{{ project_dir }}"
