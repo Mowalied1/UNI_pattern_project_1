@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شرح مشروع التعرف على الأرقام المكتوبة بخط اليد</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1f2340;--muted:#5d6385;--c1:#4f46e5;--c2:#0ea5e9;--c3:#10b981;--c4:#f59e0b;--c5:#ec4899;--tint:rgba(79,70,229,.08);--line:rgba(79,70,229,.18);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14162b;--card:#1d2040;--text:#eceefc;--muted:#a6abd3;--tint:rgba(129,140,248,.12);--line:rgba(129,140,248,.28);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14162b;--card:#1d2040;--text:#eceefc;--muted:#a6abd3;--tint:rgba(129,140,248,.12);--line:rgba(129,140,248,.28);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo",system-ui,sans-serif;line-height:1.9;font-size:17px}
+.wrap{max-width:900px;margin:auto;padding:16px}
+.hero{background:linear-gradient(120deg,#4f46e5,#7c3aed 55%,#ec4899);color:#fff;border-radius:22px;padding:28px 22px;margin:8px 0 18px}
+.hero h1{margin:0 0 6px;font-size:1.7rem}.hero p{margin:0;opacity:.95}
+h2{margin:30px 0 12px;font-size:1.35rem;display:flex;gap:10px;align-items:center}
+h2 span{background:var(--c1);color:#fff;border-radius:10px;padding:0 10px;font-size:1rem}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin:10px 0;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.step{border-radius:16px;padding:14px 16px;color:#fff}
+.step b{display:block;font-size:1.05rem}.step small{opacity:.95;font-size:.92rem}
+.s1{background:#4f46e5}.s2{background:#0ea5e9}.s3{background:#10b981}.s4{background:#f59e0b;color:#2a2000}.s5{background:#ec4899}
+.tag{display:inline-block;background:var(--tint);border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:.88rem;direction:ltr;unicode-bidi:embed}
+code{direction:ltr;unicode-bidi:embed;background:var(--tint);padding:1px 6px;border-radius:6px;font-size:.9rem}
+.tablewrap{overflow-x:auto}
+pre{direction:ltr;text-align:left;unicode-bidi:plaintext;background:#181b36;color:#e6e9ff;border-radius:12px;padding:12px 14px;overflow-x:auto;font-size:.82rem;line-height:1.65;margin:8px 0}
+.hl{color:#fbbf24;font-weight:700}
+.why{border-right:4px solid var(--c3);background:rgba(16,185,129,.10);border-radius:10px;padding:8px 12px;margin:8px 0}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:var(--tint)}
+.good{color:#10b981;font-weight:800}
+.note{border-right:5px solid var(--c4);background:rgba(245,158,11,.12);border-radius:12px;padding:12px 14px;margin:12px 0}
+ul{padding-right:22px;margin:6px 0}li{margin:4px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin:9px 0}
+summary{cursor:pointer;font-weight:800;color:var(--c1)}
+:root[data-theme="dark"] summary{color:#a5b4fc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) summary{color:#a5b4fc}}
+.time{position:relative;margin:0;padding:0 18px 0 0;border-right:3px solid var(--c1);list-style:none}
+.time li{margin:0 0 12px;position:relative}
+.time li::before{content:"";position:absolute;right:-27px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--c5)}
+footer{text-align:center;color:var(--muted);margin:30px 0 10px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+<h1>🔢 التعرف على الأرقام المكتوبة بخط اليد</h1>
+<p>مادة Pattern Recognition · شرح مبسط للمشروع والكود وكل اللي عملناه</p>
+</div>
+
+<h2><span>1</span> فكرة المشروع في جملة</h2>
+<div class="card">برنامج بياخد <b>صورة رقم مكتوب بالإيد</b> (من 0 لـ 9) ويقولك ده رقم كام. بنعلّم 3 موديلات على داتا اسمها <span class="tag">MNIST</span> (70,000 صورة)، ونقارن بينهم، ونعمل واجهة تجرّب عليها.</div>
+
+<h2><span>2</span> خطوات المشروع (Pipeline)</h2>
+<div class="grid">
+<div class="step s1"><b>1. Dataset Collection</b><small>تحميل MNIST: صور 28×28 بكسل.</small></div>
+<div class="step s2"><b>2. Preprocessing</b><small>Normalization: نقسم البكسل على 255 فيبقى من 0 لـ 1.</small></div>
+<div class="step s3"><b>3. Feature Extraction</b><small>كل صورة = 784 بكسل، وPCA بتقلّلهم لـ 50 خاصية.</small></div>
+<div class="step s4"><b>4. Classification</b><small>KNN وSVM وNaive Bayes.</small></div>
+<div class="step s5"><b>5. Evaluation</b><small>Accuracy وPrecision وRecall وConfusion Matrix.</small></div>
+</div>
+<div class="note">للمناقشة قولها بالترتيب: <b>صورة ← تجهيز ← 784 بكسل ← PCA ← موديل ← الرقم المتوقع</b>.</div>
+
+<h2><span>3</span> الملفات اللي في المشروع</h2>
+<div class="card"><ul>
+<li><span class="tag">src/train.py</span> بيحمّل الداتا ويدرّب الموديلات ويقيّمها ويحفظ النتايج.</li>
+<li><span class="tag">src/app.py</span> الواجهة (Streamlit): ترفع صورة ويطلعلك التوقع.</li>
+<li><span class="tag">requirements.txt</span> المكتبات المطلوبة.</li>
+<li><span class="tag">models/</span> الموديلات المتدربة. <span class="tag">results/</span> الجداول والرسومات.</li>
+</ul></div>
+
+<h2><span>4</span> شرح train.py ببساطة</h2>
+<div class="card"><ul>
+<li><b>تحميل الداتا:</b> <code>fetch_openml("mnist_784")</code> وبعدها نقسمها 60,000 تدريب و10,000 اختبار.</li>
+<li><b>Normalization:</b> <code>X / 255</code> عشان كل القيم تبقى من 0 لـ 1.</li>
+<li><b>نص الداتا بس:</b> ناخد 15,000 صورة تدريب و3,000 اختبار عشان اللاب يخلص بسرعة.</li>
+<li><b>Pipeline:</b> كل موديل = PCA (50 مكوّن) ثم الـ classifier، وبكده الـ PCA بتتعلم من بيانات التدريب بس.</li>
+<li><b>التقييم:</b> نحسب المقاييس ونرسم الـ Confusion Matrix ونحفظ الأحسن في <code>best_model.joblib</code>.</li>
+</ul></div>
+
+<h2><span>5</span> الموديلات الثلاثة</h2>
+<div class="grid">
+<div class="card"><b>KNN</b><br>بيدوّر على أقرب 3 صور شبه الصورة الجديدة، وياخد الرقم الأكتر بينهم.</div>
+<div class="card"><b>SVM</b><br>بيرسم حدود فاصلة بين الأرقام (kernel اسمه RBF) تفصل بينهم بأكبر مسافة.</div>
+<div class="card"><b>Naive Bayes</b><br>بيحسب احتمالات، وبيفترض إن كل خاصية مستقلة عن التانية (وده مش دقيق في الصور).</div>
+</div>
+
+<h2><span>6</span> شرح app.py ببساطة</h2>
+<div class="card"><ol>
+<li>بيحمّل الموديلات المحفوظة.</li>
+<li>بياخد صورتك ويحوّلها لشكل MNIST: <b>رمادي ← يشيل الإضاءة والظل ← يقص الرقم ← يصغّره 20×20 ← يحطه في 28×28 في النص</b>.</li>
+<li>بيدّي الصورة للموديلات ويعرض الرقم المتوقع، وتوقع كل موديل.</li>
+<li>فيه تابات: <b>Recognize</b> و<b>Model results</b> و<b>How it works</b>.</li>
+</ol></div>
+
+<h2><span>7</span> شرح كود train.py بالتفصيل</h2>
+<p style="color:var(--muted);margin:0 0 6px">دوس على كل جزء عشان يتفتح: الكود، وبعده شرحه بالبسيط.</p>
+
+<details><summary>🅰️ تحميل الداتا وتجهيزها</summary>
+<pre>X, y = fetch_openml("mnist_784", version=1,
+                    return_X_y=True, as_frame=False,
+                    parser="liac-arff")
+y = y.astype(int)
+X = X.astype("float32") / 255.0
+x_train, x_test = X[:60000], X[60000:]
+y_train, y_test = y[:60000], y[60000:]</pre>
+<ul>
+<li><code>X</code> = الصور (كل صورة 784 رقم)، و<code>y</code> = الرقم الحقيقي لكل صورة (الإجابة).</li>
+<li><code>y.astype(int)</code> بتحوّل الإجابات من نص لأرقام صحيحة.</li>
+<li><code>/ 255.0</code> هي الـ <b>Normalization</b>: البكسل من 0 لـ 255 يبقى من 0 لـ 1.</li>
+<li>أول 60,000 صورة للتدريب، والـ 10,000 الباقيين للاختبار.</li>
+</ul></details>
+
+<details><summary>🅱️ ناخد جزء من الداتا (Subset)</summary>
+<pre>x_train, _, y_train, _ = train_test_split(
+    x_train, y_train, train_size=15000,
+    random_state=42, stratify=y_train)</pre>
+<ul>
+<li><code>train_size=15000</code>: بنختار 15,000 صورة بس عشان التدريب يخلص بسرعة على اللاب.</li>
+<li><code>stratify</code>: بتحافظ على نسبة كل رقم زي ما هي، فمفيش رقم يطلع أقل من التاني.</li>
+<li><code>random_state=42</code>: بتثبّت العشوائية، فكل مرة تشغّل تاخد نفس النتيجة.</li>
+</ul></details>
+
+<details><summary>🅲 Augmentation (زيادة الداتا)</summary>
+<pre>def augment(x):
+    for flat in x:
+        img = flat.reshape(28, 28)
+        if rng.random() &lt; 0.5:
+            img = grey_dilation(img, size=(2, 2))  # خط أتخن
+        dy, dx = rng.integers(-2, 3, size=2)
+        img = shift(img, (dy, dx))               # ازاحة بسيطة</pre>
+<div class="why">الفكرة: بنعمل نسخ تانية من نفس الصور، مزاحة شوية وبخط أتخن. كده الموديل يتعوّد إن الرقم ممكن يبقى مش في النص بالظبط، فيتعامل أحسن مع صور حقيقية. الاختبار نفسه بنسيبه من غير تعديل.</div></details>
+
+<details><summary>🅳 تعريف الموديلات (Pipeline)</summary>
+<pre>"KNN": Pipeline([
+    ("pca", PCA(n_components=50)),
+    ("classifier", KNeighborsClassifier(
+        n_neighbors=3, weights="distance"))]),
+"SVM": Pipeline([
+    ("pca", PCA(n_components=50)),
+    ("classifier", SVC(kernel="rbf", C=5,
+                       gamma="scale"))]),
+"Naive Bayes": Pipeline([
+    ("pca", PCA(n_components=50)),
+    ("classifier", GaussianNB())])</pre>
+<ul>
+<li><b>Pipeline</b> = سلسلة خطوات: أول خطوة PCA وبعدها الموديل. بتتطبّق أوتوماتيك على أي صورة جديدة.</li>
+<li><code>n_components=50</code>: نقلّل 784 خاصية لـ 50.</li>
+<li><b>KNN</b>: <code>n_neighbors=3</code> بيبص على أقرب 3 جيران، و<code>weights="distance"</code> يدّي الأقرب وزن أكبر.</li>
+<li><b>SVM</b>: <code>kernel="rbf"</code> حد فاصل منحني، و<code>C=5</code> بيحدد قد إيه نتشدد في الأخطاء.</li>
+<li><b>GaussianNB</b>: Naive Bayes بيفترض إن القيم موزعة طبيعي.</li>
+</ul></details>
+
+<details><summary>🅴 التدريب والتقييم وحفظ الأحسن</summary>
+<pre>model.fit(x_train, y_train)
+predictions = model.predict(x_test)
+accuracy_score(y_test, predictions)
+precision_score(y_test, predictions, average="macro")
+confusion_matrix(y_test, predictions)
+joblib.dump(model, "models/best_model.joblib")</pre>
+<ul>
+<li><code>fit</code> = التدريب (الموديل بيتعلم من صور التدريب وإجاباتها).</li>
+<li><code>predict</code> = بنطلب منه يتوقع صور الاختبار اللي ما شافهاش.</li>
+<li>بنقارن توقعاته بالإجابات الحقيقية ونطلع Accuracy وPrecision وRecall وF1.</li>
+<li><code>average="macro"</code>: متوسط بسيط على الأرقام العشرة، كل رقم بنفس الأهمية.</li>
+<li><code>joblib.dump</code> بيحفظ الموديل المتدرب في ملف، فالواجهة تستخدمه من غير تدريب تاني.</li>
+</ul></details>
+
+<h2><span>8</span> شرح كود app.py بالتفصيل</h2>
+<p style="color:var(--muted);margin:0 0 6px">الدالة <code>prepare_image</code> هي قلب الواجهة: بتحوّل صورة الموبايل لشكل صور MNIST.</p>
+
+<details><summary>1️⃣ تصغير الصورة وإزالة التشويش</summary>
+<pre>img = Image.open(file).convert("L")   # رمادي
+img.thumbnail((400, 400))
+img = img.filter(ImageFilter.MedianFilter(5))</pre>
+<ul>
+<li><code>convert("L")</code> بيحوّل الصورة لدرجات رمادي (لون واحد بدل 3).</li>
+<li>التصغير بيسرّع الشغل. <code>MedianFilter</code> بيمسح النقط الصغيرة والتشويش.</li>
+</ul></details>
+
+<details><summary>2️⃣ فصل القلم عن الورقة (إزالة الظلال)</summary>
+<pre>bg = img.filter(MaxFilter(41)).filter(GaussianBlur(15))
+ink = np.clip(bg - gray, 0, None)</pre>
+<div class="why">بنقدّر إضاءة الورقة في كل مكان، وبنطرحها من الصورة. اللي بيفضل هو الحبر بس، فالظل والإضاءة الغير متساوية مش بتأثر.</div></details>
+
+<details><summary>3️⃣ تجاهل الحواف واختيار الرقم بس</summary>
+<pre>m = int(0.08 * min(ink.shape))
+ink[:m, :] = 0; ink[-m:, :] = 0   # فوق وتحت
+ink[:, :m] = 0; ink[:, -m:] = 0   # شمال ويمين
+labels, n = ndimage.label(mask)
+# نختار أكبر شكل متصل فقط</pre>
+<ul>
+<li>أول سطرين بيشيلوا 8% من كل حافة (عشان حافة اللوح ما تتحسبش رقم، وده كان سبب توقع "1").</li>
+<li><code>ndimage.label</code> بيدّي كل شكل متصل رقم، واحنا بناخد الأكبر (الرقم) ونمسح أي نقط أو خطوط تانية.</li>
+</ul></details>
+
+<details><summary>4️⃣ القص والتصغير والتوسيط زي MNIST</summary>
+<pre>crop.thumbnail((20, 20))
+canvas = Image.new("L", (28, 28), 0)
+canvas.paste(crop, ...)             # في النص
+cy, cx = ndimage.center_of_mass(arr)
+arr = ndimage.shift(arr, (14 - cy, 14 - cx))</pre>
+<ul>
+<li>بنقص حوالين الرقم، ونصغّره ليدخل في 20×20 مع الحفاظ على شكله.</li>
+<li>بنحطه على لوحة سودا 28×28، وبعدين نحرّكه ليبقى <b>مركز كتلته</b> في نص الصورة. ده بالظبط اللي اتعمل في MNIST.</li>
+</ul></details>
+
+<details><summary>5️⃣ التوقع وعرض النتيجة</summary>
+<pre>features = arr.reshape(1, 784) / 255.0
+prediction = int(model.predict(features)[0])</pre>
+<ul>
+<li><code>reshape(1, 784)</code> بيحوّل الصورة لصف واحد فيه 784 رقم، وده الشكل اللي الموديل اتعلّم عليه.</li>
+<li><code>model.predict</code> بيرجّع الرقم المتوقع، والواجهة بتعرضه كبير، ومعاه توقع كل موديل.</li>
+</ul></details>
+
+<h2><span>9</span> إيه اللي عملناه بالظبط</h2>
+<ul class="time card">
+<li>خدنا الكود الجاهز من الـ PDF وشغّلناه على <b>Linux</b> داخل virtual environment.</li>
+<li>شلنا <b>TensorFlow</b> (مش بيشتغل مع Python 3.14) وبدّلناه بـ <code>fetch_openml</code> من sklearn.</li>
+<li>صلّحنا خطأ قراءة الداتا بإضافة <code>parser="liac-arff"</code>.</li>
+<li>الأرقام اللي بتتصوّر بالموبايل كانت بتتلخبط، فحسّنا تجهيز الصورة: <b>نشيل الظلال، نتجاهل حواف الصورة، ناخد أكبر شكل (الرقم) بس، وننتّره بمركز كتلته زي MNIST</b>.</li>
+<li>زوّدنا <b>Augmentation</b> (صور مزاحة وأتخن) عشان الموديل يتعوّد على صور حقيقية، وشلنا <code>StandardScaler</code> من الـ SVM.</li>
+<li>عملنا واجهة جديدة ملوّنة بتابات وتصوير بالكاميرا وعرض توقع كل موديل.</li>
+</ul>
+
+<h2><span>10</span> النتايج</h2>
+<div class="card tablewrap"><table>
+<tr><th>الموديل</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+<tr><td>SVM</td><td class="good">96.43%</td><td>96.45%</td><td>96.36%</td><td>96.39%</td></tr>
+<tr><td>KNN</td><td>96.20%</td><td>96.24%</td><td>96.16%</td><td>96.19%</td></tr>
+<tr><td>Naive Bayes</td><td>87.73%</td><td>87.63%</td><td>87.62%</td><td>87.61%</td></tr>
+</table></div>
+<div class="note">⚠️ دي أرقام <b>أول تشغيل</b> قبل ما نضيف الـ Augmentation. بعد ما تشغّل <code>train.py</code> الجديد الأرقام هتتغير، فاكتب في التقرير الأرقام اللي في <code>results/model_comparison.csv</code> عندك <b>بالظبط</b> ومتكتبش غيرها.</div>
+
+<h2><span>11</span> أسئلة متوقعة من المعيدة</h2>
+<details><summary>ليه استخدمنا MNIST؟</summary>داتا قياسية ومعروفة في التعرف على الأرقام، وحجمها كبير ومتصنّفة، فتناسب مقارنة الموديلات.</details>
+<details><summary>الـ PCA بتعمل إيه؟</summary>بتقلّل الخصائص من 784 لـ 50 وبتحتفظ بأهم معلومات الاختلاف بين الصور. النتيجة: تدريب أسرع وتقليل التشويش.</details>
+<details><summary>ليه Normalization؟</summary>عشان تبقى كل البكسلات في نفس المدى (0 لـ 1)، فالموديلات اللي بتعتمد على المسافة (KNN وSVM) متتأثرش بالقيم الكبيرة.</details>
+<details><summary>ليه بنقسم الداتا Train وTest؟</summary>نتأكد إن الموديل بيتعمّم على صور ما شافهاش، مش بيحفظ صور التدريب بس.</details>
+<details><summary>إيه الفرق بين الموديلات التلاتة؟</summary>KNN بيقارن بأقرب الجيران، SVM بيدوّر على أحسن حد فاصل، Naive Bayes احتمالات بافتراض الاستقلال. وده اللي بيخلّي Naive Bayes الأضعف.</details>
+<details><summary>معنى Precision وRecall وConfusion Matrix؟</summary>Precision: من اللي قلت إنه رقم معيّن، كام فعلًا صح. Recall: من الأرقام الحقيقية، كام لقيته. Confusion Matrix: جدول بيوضح مين بيتلخبط مع مين (زي 4 و9).</details>
+<details><summary>ليه الموديل بيغلط في صوري أنا؟</summary>دقة 96% كانت على اختبار MNIST. صورك مختلفة في الخط والإضاءة وسُمك القلم. ده حدّ طبيعي (limitation) وقلّلناه بتجهيز الصورة والـ Augmentation.</details>
+
+<footer>اكتب الأرقام من ملف النتايج بتاعك، وافهم الـ Pipeline قبل المناقشة 💪</footer>
+</div>
+</body>
+</html>
