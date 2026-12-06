@@ -1,0 +1,26 @@
+[
+    {
+        "Model": "KNN",
+        "Accuracy": 0.963,
+        "Precision (macro)": 0.9636444763770211,
+        "Recall (macro)": 0.9627326839452115,
+        "F1-score (macro)": 0.9630360287747803,
+        "Time (seconds)": 0.88
+    },
+    {
+        "Model": "SVM",
+        "Accuracy": 0.9823333333333333,
+        "Precision (macro)": 0.9823643159184092,
+        "Recall (macro)": 0.9820755964312561,
+        "F1-score (macro)": 0.9821993416294005,
+        "Time (seconds)": 36.99
+    },
+    {
+        "Model": "Naive Bayes",
+        "Accuracy": 0.8643333333333333,
+        "Precision (macro)": 0.8665667666421204,
+        "Recall (macro)": 0.8625478233745575,
+        "F1-score (macro)": 0.8629948230691777,
+        "Time (seconds)": 0.85
+    }
+]
